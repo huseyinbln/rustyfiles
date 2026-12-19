@@ -1,0 +1,33 @@
+name: Build wintema
+
+# Builds rustyfiles from this repository's own source on GitHub's Windows machine
+# and offers the result as a ZIP under the run's "Artifacts".
+on:
+  workflow_dispatch:
+
+jobs:
+  build-x64:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Release build (x64)
+        run: cargo build --release --locked -p rf-app -p rf-dialog -p rf-shellguard -p rf-elevate -p rf-launcher
+      - name: Name it wintema
+        # The helper programs look for rustyfiles.exe beside them, so it stays; wintema.exe is the one to start.
+        shell: pwsh
+        run: Copy-Item target/release/rustyfiles.exe target/release/wintema.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wintema-x64
+          path: |
+            target/release/wintema.exe
+            target/release/rustyfiles.exe
+            target/release/directlook.exe
+            target/release/rustyfiles-shellguard.exe
+            target/release/rustyfiles-elevated.exe
+            target/release/rustyfiles-launcher.exe
+            target/release/rustyfiles_dialog.dll
+            LICENSE
+          if-no-files-found: error
